@@ -214,6 +214,12 @@ class RobotHardware
   // </rtc-template>
 
   robot *robot_ptr(void) { return m_robot.get(); };
+
+  TimedLongSeq m_vcModeRef;
+  InPort<TimedLongSeq> m_vcModeRefIn;
+  TimedLongSeq m_vcMode;
+  OutPort<TimedLongSeq> m_vcModeOut;
+
  private:
   void getStatus2(OpenHRP::RobotHardwareService::RobotState2 &rstate2);
 

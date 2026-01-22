@@ -248,6 +248,9 @@ public:
     */
     void readExtraServoState(int id, int *state);
 
+    int readVCModes(int* o_vc_modes);
+    void writeVCModeCommands(const int* i_vc_modes);
+
     /**
        \brief reasons of emergency
      */

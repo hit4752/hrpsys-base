@@ -741,4 +741,14 @@ int read_digital_output(char *doutput)
     return FALSE;
 }
 
+int read_vc_modes(int* vc_modes)
+{
+  return TRUE;
+}
+
+int write_vc_mode_commands(const int* vc_modes)
+{
+  return TRUE;
+}
+
 

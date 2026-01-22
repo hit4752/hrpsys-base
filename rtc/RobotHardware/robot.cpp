@@ -625,6 +625,16 @@ int robot::readDriverTemperature(int i)
     return temp;
 }
 
+int robot::readVCModes(int *o_vc_modes)
+{
+    return read_vc_modes(o_vc_modes);
+}
+
+void robot::writeVCModeCommands(const int *i_vc_modes)
+{
+    write_vc_mode_commands(i_vc_modes);
+}
+
 char *time_string()
 {
     struct timeval tv;
