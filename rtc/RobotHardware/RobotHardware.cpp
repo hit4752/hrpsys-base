@@ -51,11 +51,13 @@ RobotHardware::RobotHardware(RTC::Manager* manager)
     m_dqRefIn("dqRef", m_dqRef),
     m_ddqRefIn("ddqRef", m_ddqRef),
     m_tauRefIn("tauRef", m_tauRef),
+    m_vcModeRefIn("vcModeRef", m_vcModeRef),
     m_qOut("q", m_q),
     m_dqOut("dq", m_dq),
     m_tauOut("tau", m_tau),
     m_ctauOut("ctau", m_ctau),
     m_pdtauOut("pdtau", m_pdtau),
+    m_vcModeOut("vcMode", m_vcMode),
     m_servoStateOut("servoState", m_servoState),
     m_emergencySignalOut("emergencySignal", m_emergencySignal),
     m_rstate2Out("rstate2", m_rstate2),
@@ -79,12 +81,14 @@ RTC::ReturnCode_t RobotHardware::onInitialize()
   addInPort("dqRef", m_dqRefIn);
   addInPort("ddqRef", m_ddqRefIn);
   addInPort("tauRef", m_tauRefIn);
+  addInPort("vcModeRef", m_vcModeRefIn);
 
   addOutPort("q", m_qOut);
   addOutPort("dq", m_dqOut);
   addOutPort("tau", m_tauOut);
   addOutPort("ctau", m_ctauOut);
   addOutPort("pdtau", m_pdtauOut);
+  addOutPort("vcMode", m_vcModeOut);
   addOutPort("servoState", m_servoStateOut);
   addOutPort("emergencySignal", m_emergencySignalOut);
   addOutPort("rstate2", m_rstate2Out);
@@ -143,11 +147,13 @@ RTC::ReturnCode_t RobotHardware::onInitialize()
   m_tau.data.length(m_robot->numJoints());
   m_ctau.data.length(m_robot->numJoints());
   m_pdtau.data.length(m_robot->numJoints());
+  m_vcMode.data.length(m_robot->numJoints());
   m_servoState.data.length(m_robot->numJoints());
   m_qRef.data.length(m_robot->numJoints());
   m_dqRef.data.length(m_robot->numJoints());
   m_ddqRef.data.length(m_robot->numJoints());
   m_tauRef.data.length(m_robot->numJoints());
+  m_vcModeRef.data.length(m_robot->numJoints());
 
   int ngyro = m_robot->numSensors(Sensor::RATE_GYRO);
   std::cout << "the number of gyros = " << ngyro << std::endl;
@@ -284,6 +290,11 @@ RTC::ReturnCode_t RobotHardware::onExecute(RTC::UniqueId ec_id)
       // output to iob
       m_robot->writeTorqueCommands(m_tauRef.data.get_buffer());
   }
+  if (m_vcModeRefIn.isNew()){
+      m_vcModeRefIn.read();
+      // output to iob
+      m_robot->writeVCModeCommands(m_vcModeRef.data.get_buffer());
+  }
 
   // read from iob
   m_robot->readJointAngles(m_q.data.get_buffer());  
@@ -296,6 +307,8 @@ RTC::ReturnCode_t RobotHardware::onExecute(RTC::UniqueId ec_id)
   m_ctau.tm = tm;
   m_robot->readPDControllerTorques(m_pdtau.data.get_buffer());
   m_pdtau.tm = tm;
+  m_robot->readVCModes(m_vcMode.data.get_buffer());
+  m_vcMode.tm = tm;
   for (unsigned int i=0; i<m_rate.size(); i++){
       double rate[3];
       m_robot->readGyroSensor(i, rate);
@@ -348,6 +361,7 @@ RTC::ReturnCode_t RobotHardware::onExecute(RTC::UniqueId ec_id)
   m_tauOut.write();
   m_ctauOut.write();
   m_pdtauOut.write();
+  m_vcModeOut.write();
   m_servoStateOut.write();
   for (unsigned int i=0; i<m_rateOut.size(); i++){
       m_rateOut[i]->write();

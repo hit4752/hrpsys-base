@@ -580,6 +580,9 @@ extern "C"{
     int read_power(double *v, double *a);
     //@}
 
+    int read_vc_modes(int* vc_modes);
+    int write_vc_mode_commands(const int* vc_modes);
+
 #if defined(ROBOT_IOB_VERSION) && ROBOT_IOB_VERSION >= 2
     /**
      * @name IOB VERSION 2
